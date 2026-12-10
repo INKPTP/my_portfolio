@@ -1,0 +1,25 @@
+# inkptp.github.io
+
+Personal portfolio of Pratinporn "Ink" Insorn: enterprise networking, Ansible automation and Cisco infrastructure.
+
+Static site, no build step: `index.html`, `css/style.css`, `js/main.js`. Motion uses [GSAP](https://gsap.com/) + ScrollTrigger and [Lenis](https://lenis.darkroom.engineering/) from jsDelivr. Without them (or with reduced motion on) every section still renders.
+
+## Run locally
+
+```sh
+python -m http.server 8080
+# open http://localhost:8080
+```
+
+## Deploy
+
+Pushed to `main` on the `inkptp/inkptp.github.io` repository; GitHub Pages serves the repository root at https://inkptp.github.io.
+
+## Palette
+
+| Name   | Hex       |
+| ------ | --------- |
+| Cream  | `#FFF3E7` |
+| Blush  | `#EECAC1` |
+| Sage   | `#527553` |
+| Forest | `#3C4D3E` |

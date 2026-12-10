@@ -1,0 +1,7 @@
+# LinkedIn export used as source content; keep out of the public repo
+Profile.pdf
+*.pdf
+
+.DS_Store
+Thumbs.db
+.vscode/
