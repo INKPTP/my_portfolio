@@ -503,13 +503,15 @@
   // Counters
   $$('[data-count]').forEach((el) => {
     const end = Number(el.dataset.count);
-    if (reduced) { el.textContent = end; return; }
+    const fmt = (v) => v.toFixed(Number(el.dataset.decimals || 0));
+    if (reduced) { el.textContent = fmt(end); return; }
     const o = { v: 0 };
+    el.textContent = fmt(0);
     ScrollTrigger.create({
       trigger: el, start: 'top 90%', once: true,
       onEnter: () => gsap.to(o, {
         v: end, duration: 2, ease: 'power3.out',
-        onUpdate: () => { el.textContent = Math.round(o.v); },
+        onUpdate: () => { el.textContent = fmt(o.v); },
       }),
     });
   });
