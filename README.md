@@ -13,7 +13,7 @@ python -m http.server 8080
 
 ## Deploy
 
-Pushed to `main` on the `inkptp/inkptp.github.io` repository; GitHub Pages serves the repository root at https://inkptp.github.io.
+`.github/workflows/deploy.yml` publishes the repository root to GitHub Pages on every push to `main` (or manually from the Actions tab). In the repository settings, Pages → Build and deployment → Source must be set to **GitHub Actions**. Live at https://inkptp.github.io.
 
 ## Palette
 
