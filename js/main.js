@@ -66,6 +66,7 @@
     renderYaml(yamlLen, false);
     $$('[data-count]').forEach((el) => { el.textContent = el.dataset.count; });
     initMenu();
+    initViewer();
     return;
   }
 
@@ -80,6 +81,108 @@
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
+  }
+  initViewer();
+
+  /* ------------------------------------------------------------------
+     Certificate viewer (native <dialog>, animated with WAAPI so it
+     also works when GSAP is unavailable)
+     ------------------------------------------------------------------ */
+  function initViewer() {
+    const dlg = $('.viewer');
+    const cards = $$('[data-cert]');
+    if (!dlg || typeof dlg.showModal !== 'function' || !cards.length) return;
+
+    const inner = $('.viewer__inner', dlg);
+    const img = $('.viewer__img', dlg);
+    const title = $('.viewer__title', dlg);
+    const meta = $('.viewer__meta', dlg);
+    const pdf = $('.viewer__pdf', dlg);
+    const verify = $('.viewer__verify', dlg);
+    const ease = 'cubic-bezier(.22, 1, .36, 1)';
+    const full = (c) => `assets/certs/${c.dataset.cert}-certificate.webp`;
+    let idx = 0;
+    let opener = null;
+    let closing = false;
+
+    function fill(i) {
+      const c = cards[i];
+      const d = c.dataset;
+      img.src = full(c);
+      img.alt = `${d.issuer} ${d.title} certificate issued to Pratinporn Insorn`;
+      title.textContent = d.title;
+      meta.textContent = `${d.issuer}. Certified ${d.certified}, valid through ${d.valid}.`;
+      pdf.href = c.getAttribute('href');
+      verify.href = d.verify;
+      verify.querySelector('span').textContent = d.verifyLabel;
+    }
+
+    function open(i, from) {
+      idx = i; opener = from; closing = false;
+      fill(i);
+      dlg.showModal();
+      root.classList.add('viewer-open');
+      if (lenis) lenis.stop();
+      if (reduced) return;
+      // Grow out of the card that was clicked
+      const r = from.getBoundingClientRect();
+      const ir = inner.getBoundingClientRect();
+      const dx = r.left + r.width / 2 - (ir.left + ir.width / 2);
+      const dy = r.top + r.height / 2 - (ir.top + ir.height / 2);
+      const s = Math.min(r.width / ir.width, 1);
+      inner.animate(
+        [{ transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0.3 }, { transform: 'none', opacity: 1 }],
+        { duration: 750, easing: ease },
+      );
+      $$('.viewer__info > *, .viewer__nav, .viewer__close', dlg).forEach((el, k) => {
+        el.animate([{ opacity: 0, translate: '0 16px' }, { opacity: 1, translate: '0 0' }], { duration: 600, delay: 300 + k * 70, easing: ease, fill: 'backwards' });
+      });
+      try { dlg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, pseudoElement: '::backdrop' }); } catch (_) { /* older browsers */ }
+    }
+
+    function close() {
+      if (closing) return;
+      closing = true;
+      if (reduced) { dlg.close(); return; }
+      const a = inner.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(40px) scale(.95)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
+      try { dlg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, pseudoElement: '::backdrop', fill: 'forwards' }); } catch (_) { /* older browsers */ }
+      a.onfinish = () => { dlg.close(); a.cancel(); };
+    }
+
+    function go(step) {
+      idx = (idx + step + cards.length) % cards.length;
+      fill(idx);
+      if (reduced) return;
+      $('.viewer__figure', dlg).animate(
+        [{ opacity: 0, transform: `translateX(${step * 60}px) rotate(${step * 2}deg)` }, { opacity: 1, transform: 'none' }],
+        { duration: 600, easing: ease },
+      );
+      $('.viewer__info', dlg).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: ease });
+    }
+
+    cards.forEach((c, i) => {
+      c.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        open(i, c);
+      });
+      c.addEventListener('pointerenter', () => { new Image().src = full(c); }, { once: true });
+    });
+
+    $('.viewer__close', dlg).addEventListener('click', close);
+    $('.viewer__nav--prev', dlg).addEventListener('click', () => go(-1));
+    $('.viewer__nav--next', dlg).addEventListener('click', () => go(1));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    });
+    dlg.addEventListener('close', () => {
+      root.classList.remove('viewer-open');
+      if (lenis) lenis.start();
+      if (opener) opener.focus({ preventScroll: true });
+    });
   }
 
   $$('a[href^="#"]').forEach((a) => {

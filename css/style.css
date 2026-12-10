@@ -403,26 +403,101 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 /* ==========================================================================
    Certs
    ========================================================================== */
-.certs__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; perspective: 1000px; }
+.certs__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; perspective: 1200px; }
+.certs__grid > li { display: flex; }
 .cert {
-  position: relative; overflow: hidden;
-  padding: 2rem 1.6rem 1.8rem; border-radius: var(--radius-lg);
-  background: var(--cream); min-height: 15rem;
+  position: relative; overflow: hidden; flex: 1;
   display: flex; flex-direction: column;
+  padding: .75rem .75rem 1.5rem; border-radius: var(--radius-lg);
+  background: var(--cream); color: var(--forest); text-decoration: none;
   transform-style: preserve-3d; will-change: transform;
+  box-shadow: 0 1px 0 rgba(60, 77, 62, .06);
+  transition: box-shadow .5s var(--ease);
 }
+.cert:hover, .cert:focus-visible { box-shadow: 0 30px 50px -28px rgba(60, 77, 62, .55); }
 .cert::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .55), transparent 45%);
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .5), transparent 45%);
   opacity: 0; transition: opacity .4s;
 }
 .cert:hover::after { opacity: 1; }
-.cert__icon { width: 52px; height: 52px; fill: none; stroke: var(--sage); stroke-width: 2; stroke-linecap: round; margin-bottom: auto; transition: transform .6s var(--ease); }
-.cert:hover .cert__icon { transform: rotate(-12deg) scale(1.1); }
-.cert h3 { font-family: var(--f-display); font-size: var(--t-lg); line-height: 1.15; margin: 2.5rem 0 .4rem; }
-.cert p { margin: 0; color: var(--forest-60); font-size: var(--t-sm); }
+
+.cert__paper {
+  display: block; overflow: hidden; border-radius: 18px;
+  aspect-ratio: 1600 / 1237; background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(60, 77, 62, .1);
+}
+.cert__paper img { width: 100%; height: 100%; object-fit: cover; transition: scale .9s var(--ease), filter .6s; filter: saturate(.85); }
+.cert:hover .cert__paper img { scale: 1.07; filter: saturate(1); }
+
+.cert__badge {
+  position: relative; z-index: 2;
+  width: 84px; height: 84px; margin: -46px .9rem 0 auto;
+  border-radius: 50%; background: #fff; padding: 6px; object-fit: contain;
+  box-shadow: 0 0 0 4px var(--cream), 0 12px 24px -10px rgba(60, 77, 62, .45);
+  transition: rotate .8s var(--ease), scale .8s var(--ease);
+}
+.cert:hover .cert__badge { rotate: -14deg; scale: 1.12; }
+
+.cert__text { display: block; padding: .2rem .75rem 0; }
+.cert__title { display: block; font-family: var(--f-display); font-size: var(--t-lg); line-height: 1.15; margin-bottom: .3rem; }
+.cert__issuer { display: block; color: var(--forest-60); font-size: var(--t-sm); margin-bottom: 1rem; }
+.cert__dates { display: block; font-size: var(--t-sm); line-height: 1.5; color: var(--sage); font-weight: 500; }
+.cert__view {
+  align-self: flex-start; margin: auto .75rem 0; padding-top: 1.2rem;
+  font-weight: 600; font-size: var(--t-sm);
+  background: linear-gradient(var(--sage), var(--sage)) 0 100% / 0 1.5px no-repeat;
+  transition: background-size .5s var(--ease);
+}
+.cert:hover .cert__view, .cert:focus-visible .cert__view { background-size: 100% 1.5px; }
 @media (max-width: 1000px) { .certs__grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .certs__grid { grid-template-columns: 1fr; } }
+
+/* Certificate viewer */
+.viewer {
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: clamp(1rem, 4vw, 3rem); border: 0;
+  background: transparent; color: var(--forest);
+  overflow: auto; overscroll-behavior: contain;
+}
+.viewer::backdrop { background: rgba(47, 61, 49, .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.viewer[open] { display: grid; place-items: center; }
+.viewer__inner {
+  position: relative; width: min(100%, 1040px);
+  background: var(--cream); border-radius: var(--radius-lg);
+  padding: clamp(.75rem, 2vw, 1.25rem);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .5);
+}
+.viewer__figure { margin: 0; border-radius: 18px; overflow: hidden; background: #fff; display: grid; place-items: center; }
+.viewer__img { width: auto; max-width: 100%; height: auto; max-height: calc(100svh - 15rem); }
+.viewer__info { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; padding: 1.25rem .5rem .5rem; }
+.viewer__title { font-family: var(--f-display); font-size: var(--t-lg); line-height: 1.2; }
+.viewer__meta { margin: .3rem 0 0; color: var(--forest-60); font-size: var(--t-sm); }
+.viewer__actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.viewer__actions .btn { padding: .8rem 1.3rem; font-size: var(--t-sm); }
+
+.viewer__close, .viewer__nav {
+  position: absolute; display: grid; place-items: center;
+  width: 48px; height: 48px; border-radius: 50%; border: 0; padding: 0;
+  background: var(--forest); color: var(--cream);
+  transition: background .3s, scale .4s var(--ease);
+}
+.viewer__close svg, .viewer__nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.viewer__close:hover, .viewer__nav:hover { background: var(--sage); scale: 1.08; }
+.viewer__close { top: -18px; right: -18px; }
+.viewer__nav { top: 40%; }
+.viewer__nav--prev { left: -24px; }
+.viewer__nav--next { right: -24px; }
+@media (max-width: 700px) {
+  .viewer__close { top: 10px; right: 10px; }
+  .viewer__nav { top: auto; bottom: -64px; }
+  .viewer__nav--prev { left: calc(50% - 56px); }
+  .viewer__nav--next { right: calc(50% - 56px); }
+  .viewer__inner { margin-bottom: 72px; }
+}
+.has-cursor .viewer { cursor: auto; }
+.has-cursor .viewer a, .has-cursor .viewer button { cursor: pointer; }
+.viewer-open .cursor { opacity: 0 !important; }
 
 /* ==========================================================================
    Contact

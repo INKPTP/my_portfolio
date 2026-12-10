@@ -1,6 +1,6 @@
-# LinkedIn export used as source content; keep out of the public repo
+# Source material, not part of the site
 Profile.pdf
-*.pdf
+certificate/
 
 .DS_Store
 Thumbs.db
