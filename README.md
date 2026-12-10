@@ -15,6 +15,13 @@ python -m http.server 8080
 
 `.github/workflows/deploy.yml` publishes the repository root to GitHub Pages on every push to `main` (or manually from the Actions tab). In the repository settings, Pages → Build and deployment → Source must be set to **GitHub Actions**. Live at https://inkptp.github.io.
 
+## SEO
+
+- `index.html` head: canonical URL, Open Graph and Twitter card tags, and `ProfilePage`/`Person` JSON-LD (job, education, certifications, LinkedIn and GitHub as `sameAs`).
+- `assets/og.png`: 1200×630 link preview.
+- `robots.txt` and `sitemap.xml`. Bump `<lastmod>` in the sitemap and `dateModified` in the JSON-LD when content changes.
+- The certificate PDFs are blocked from crawling in `robots.txt`.
+
 ## Palette
 
 | Name   | Hex       |

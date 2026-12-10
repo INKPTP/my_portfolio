@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+# Certificate PDFs carry candidate IDs and verification codes: viewable on the site, kept out of search results
+Disallow: /assets/certs/*.pdf
+
+Sitemap: https://inkptp.github.io/sitemap.xml
